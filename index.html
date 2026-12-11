@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InventaPro — Manajemen Data Produk</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="h-full font-sans text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-700">
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== HALAMAN LOGIN ==================== -->
+  <section id="login-view" class="hidden min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-100 via-indigo-50/40 to-slate-200 px-4 py-12">
+    <div class="w-full max-w-md animate-fade-in">
+      <!-- Brand Logo -->
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-500/30 mb-4">
+          <i data-lucide="layers" class="w-7 h-7"></i>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">InventaPro</h1>
+        <p class="text-sm text-slate-500 mt-1">Sistem Manajemen Data Produk</p>
+      </div>
+
+      <!-- Login Card -->
+      <div class="bg-white rounded-2xl shadow-xl shadow-slate-200/70 border border-slate-100 p-7 sm:p-8">
+        <div class="mb-6">
+          <h2 class="text-xl font-semibold text-slate-900">Selamat Datang Kembali</h2>
+          <p class="text-sm text-slate-500 mt-1">Silakan masuk untuk mengelola data produk Anda.</p>
+        </div>
+
+        <!-- Global Login Error Alert -->
+        <div id="login-error-alert" class="hidden mb-5 rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700 flex items-start gap-2.5">
+          <i data-lucide="alert-circle" class="w-4 h-4 mt-0.5 shrink-0 text-rose-600"></i>
+          <span id="login-error-text"></span>
+        </div>
+
+        <form id="login-form" novalidate class="space-y-5">
+          <!-- Email -->
+          <div>
+            <label for="login-email" class="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <i data-lucide="mail" class="w-4 h-4"></i>
+              </span>
+              <input
+                type="email"
+                id="login-email"
+                name="email"
+                autocomplete="username"
+                placeholder="admin@example.com"
+                class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition"
+              />
+            </div>
+            <p id="login-email-error" class="hidden mt-1.5 text-xs text-rose-600 font-medium"></p>
+          </div>
+
+          <!-- Password -->
+          <div>
+            <label for="login-password" class="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <i data-lucide="lock" class="w-4 h-4"></i>
+              </span>
+              <input
+                type="password"
+                id="login-password"
+                name="password"
+                autocomplete="current-password"
+                placeholder="••••••••"
+                class="w-full pl-10 pr-11 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition"
+              />
+              <button
+                type="button"
+                id="toggle-password-btn"
+                aria-label="Tampilkan atau sembunyikan password"
+                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition cursor-pointer"
+              >
+                <i id="toggle-password-icon" data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <p id="login-password-error" class="hidden mt-1.5 text-xs text-rose-600 font-medium"></p>
+          </div>
+
+          <!-- Submit Button -->
+          <button
+            type="submit"
+            class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold text-sm shadow-md shadow-indigo-500/25 transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <span>Masuk ke Dashboard</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <!-- Demo Credentials Info -->
+        <div class="mt-6 pt-5 border-t border-slate-100">
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                <i data-lucide="key-round" class="w-3.5 h-3.5 text-indigo-500"></i>
+                Kredensial Demo
+              </span>
+              <button
+                type="button"
+                id="fill-demo-btn"
+                class="text-xs font-medium text-indigo-600 hover:text-indigo-700 hover:underline cursor-pointer"
+              >
+                Isi otomatis
+              </button>
+            </div>
+            <div class="text-xs text-slate-600 space-y-1">
+              <p>Email: <code class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-800 font-mono">admin@example.com</code></p>
+              <p>Password: <code class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-800 font-mono">password123</code></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== HALAMAN DASHBOARD CRUD ==================== -->
+  <section id="dashboard-view" class="hidden min-h-screen flex flex-col bg-slate-50">
+    <!-- Top Navbar -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <!-- Left: App Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-500/30">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">InventaPro</span>
+            <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">Dashboard CRUD</span>
+          </div>
+        </div>
+
+        <!-- Right: User Info & Logout -->
+        <div class="flex items-center gap-3 sm:gap-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-semibold text-xs">
+              AD
+            </div>
+            <div class="hidden sm:block text-left leading-tight">
+              <p id="nav-user-name" class="text-sm font-semibold text-slate-800">Admin</p>
+              <p id="nav-user-email" class="text-xs text-slate-500">admin@example.com</p>
+            </div>
+          </div>
+          <div class="h-6 w-px bg-slate-200 hidden sm:block"></div>
+          <button
+            type="button"
+            id="logout-btn"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 transition cursor-pointer"
+          >
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 animate-fade-in">
+      <!-- Page Title & Primary Action -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Manajemen Data Produk</h1>
+          <p class="text-sm text-slate-500 mt-1">Kelola katalog produk, kategori, harga, dan ketersediaan stok secara real-time.</p>
+        </div>
+        <button
+          type="button"
+          id="open-add-modal-btn"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-semibold shadow-md shadow-indigo-500/20 transition cursor-pointer shrink-0"
+        >
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Tambah Data</span>
+        </button>
+      </div>
+
+      <!-- Summary Stat Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex items-center gap-4">
+          <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <i data-lucide="package" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Produk</p>
+            <p id="stat-total" class="text-2xl font-bold text-slate-900 mt-0.5">0</p>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex items-center gap-4">
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Produk Tersedia</p>
+            <p id="stat-available" class="text-2xl font-bold text-slate-900 mt-0.5">0</p>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex items-center gap-4">
+          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Stok Menipis / Habis</p>
+            <p id="stat-low" class="text-2xl font-bold text-slate-900 mt-0.5">0</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Card: Search, Filters & Data Table -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <!-- Toolbar: Search & Filters -->
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center gap-3">
+          <!-- Search Bar -->
+          <div class="relative flex-1">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+              <i data-lucide="search" class="w-4 h-4"></i>
+            </span>
+            <input
+              type="text"
+              id="search-input"
+              placeholder="Cari nama produk atau kategori..."
+              class="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition"
+            />
+          </div>
+
+          <!-- Filters -->
+          <div class="flex flex-col sm:flex-row gap-3">
+            <select
+              id="filter-category"
+              aria-label="Filter berdasarkan kategori"
+              class="px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition cursor-pointer"
+            >
+              <option value="all">Semua Kategori</option>
+              <option value="Elektronik">Elektronik</option>
+              <option value="Aksesoris">Aksesoris</option>
+              <option value="Furnitur">Furnitur</option>
+              <option value="Perangkat Lunak">Perangkat Lunak</option>
+            </select>
+
+            <select
+              id="filter-status"
+              aria-label="Filter berdasarkan status"
+              class="px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition cursor-pointer"
+            >
+              <option value="all">Semua Status</option>
+              <option value="Tersedia">Tersedia</option>
+              <option value="Stok Menipis">Stok Menipis</option>
+              <option value="Habis">Habis</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Responsive Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50/80 border-b border-slate-200/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3.5 px-5">Nama Produk</th>
+                <th class="py-3.5 px-5">Kategori</th>
+                <th class="py-3.5 px-5">Harga</th>
+                <th class="py-3.5 px-5">Status</th>
+                <th class="py-3.5 px-5 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="product-table-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Rows injected by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden py-14 px-6 text-center">
+          <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mb-3">
+            <i data-lucide="inbox" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-sm font-semibold text-slate-800">Tidak ada produk ditemukan</h3>
+          <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">Coba ubah kata kunci pencarian atau filter, atau tambahkan produk baru.</p>
+        </div>
+
+        <!-- Table Footer -->
+        <div class="px-5 py-3.5 bg-slate-50/50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span id="table-count-info">Menampilkan 0 produk</span>
+          <span>Data tersimpan otomatis di browser</span>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ==================== MODAL TAMBAH / EDIT PRODUK ==================== -->
+  <div id="product-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-100 w-full max-w-lg overflow-hidden animate-modal-in" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="modal-title" class="text-lg font-semibold text-slate-900">Tambah Produk Baru</h3>
+        <button type="button" id="close-product-modal-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer" aria-label="Tutup modal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form id="product-form" novalidate class="p-6 space-y-4">
+        <input type="hidden" id="product-id" />
+
+        <!-- Nama Produk -->
+        <div>
+          <label for="product-name" class="block text-sm font-medium text-slate-700 mb-1.5">Nama Produk <span class="text-rose-500">*</span></label>
+          <input
+            type="text"
+            id="product-name"
+            placeholder="Contoh: MacBook Pro M3"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition"
+          />
+          <p id="product-name-error" class="hidden mt-1 text-xs text-rose-600 font-medium"></p>
+        </div>
+
+        <!-- Kategori & Harga -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="product-category" class="block text-sm font-medium text-slate-700 mb-1.5">Kategori <span class="text-rose-500">*</span></label>
+            <select
+              id="product-category"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition cursor-pointer"
+            >
+              <option value="">Pilih Kategori</option>
+              <option value="Elektronik">Elektronik</option>
+              <option value="Aksesoris">Aksesoris</option>
+              <option value="Furnitur">Furnitur</option>
+              <option value="Perangkat Lunak">Perangkat Lunak</option>
+            </select>
+            <p id="product-category-error" class="hidden mt-1 text-xs text-rose-600 font-medium"></p>
+          </div>
+
+          <div>
+            <label for="product-price" class="block text-sm font-medium text-slate-700 mb-1.5">Harga (IDR) <span class="text-rose-500">*</span></label>
+            <input
+              type="number"
+              id="product-price"
+              min="0"
+              step="1000"
+              placeholder="Contoh: 1500000"
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition"
+            />
+            <p id="product-price-error" class="hidden mt-1 text-xs text-rose-600 font-medium"></p>
+          </div>
+        </div>
+
+        <!-- Status -->
+        <div>
+          <label for="product-status" class="block text-sm font-medium text-slate-700 mb-1.5">Status Stok <span class="text-rose-500">*</span></label>
+          <select
+            id="product-status"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition cursor-pointer"
+          >
+            <option value="">Pilih Status</option>
+            <option value="Tersedia">Tersedia</option>
+            <option value="Stok Menipis">Stok Menipis</option>
+            <option value="Habis">Habis</option>
+          </select>
+          <p id="product-status-error" class="hidden mt-1 text-xs text-rose-600 font-medium"></p>
+        </div>
+
+        <!-- Modal Actions -->
+        <div class="pt-3 flex items-center justify-end gap-3 border-t border-slate-100">
+          <button
+            type="button"
+            id="cancel-product-modal-btn"
+            class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+          >
+            Batal
+          </button>
+          <button
+            type="submit"
+            id="save-product-btn"
+            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-500/20 transition cursor-pointer"
+          >
+            Simpan Data
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
